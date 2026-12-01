@@ -8,6 +8,7 @@ import routing.Dijkstra;
 import routing.Graph;
 import routing.RouteResult;
 import java.util.Set;
+import model.CityMap;
 
 import java.util.List;
 import java.util.Scanner;
@@ -33,12 +34,8 @@ public class Main {
 }
 
     public static void main(String[] args) {
-        Graph graph = buildCity();
-        List<Location> locations = List.of(
-                new Location("CENTER", "Center", 0, 0),
-                new Location("HOSP", "Hospital", 0, 4),
-                new Location("SCHOOL", "School", 4, 4),
-                new Location("MARKET", "Market", 2, 4));
+        Graph graph = CityMap.buildGraph();
+        List<Location> locations = CityMap.locations();
 
         Dijkstra router = new Dijkstra(graph);
         IncidentQueue queue = new IncidentQueue();
@@ -97,16 +94,5 @@ public class Main {
                 default -> System.out.println("Invalid choice.");
             }
         }
-    }
-
-    private static Graph buildCity() {
-        Graph g = new Graph();
-        g.addRoad("CENTER", "A", 2);
-        g.addRoad("A", "HOSP", 4);
-        g.addRoad("A", "MARKET", 3);
-        g.addRoad("MARKET", "SCHOOL", 2);
-        g.addRoad("HOSP", "SCHOOL", 6);
-        g.addNode("ISOLATED");
-        return g;
     }
 }
