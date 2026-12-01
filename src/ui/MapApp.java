@@ -22,15 +22,13 @@ import javafx.scene.shape.Polygon;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class MapApp extends Application {
 
     private static final int CELL = 120;       // pixels between grid cells
     private static final int OFFSET = 60;      // margin around the edge
-    private static final int NODE_RADIUS = 18;
-    private static final String CENTER_ID = "CENTER";
+    private static final int NODE_RADIUS = 14;
 
     private final Graph graph = CityMap.buildGraph();
     private final Map<String, Location> places = new HashMap<>();
@@ -42,10 +40,11 @@ public class MapApp extends Application {
     public void start(Stage stage) {
         for (Location loc : CityMap.locations()) {
             places.put(loc.id(), loc);
+            if (!loc.id().equals(CityMap.DISPATCH_CENTER)) {
+                destination.getItems().add(loc.id());
+            }
         }
-
-        destination.getItems().addAll("HOSP", "SCHOOL", "MARKET", "ISOLATED");
-        destination.setValue("HOSP");
+        destination.setValue("TPDH");
 
         Button show = new Button("Show route");
         show.setOnAction(e -> draw());
@@ -53,11 +52,11 @@ public class MapApp extends Application {
         HBox controls = new HBox(10, new Label("Dispatch to:"), destination, show, status);
         controls.setPadding(new Insets(10));
 
-        mapPane.setPrefSize(600, 600);
+        mapPane.setPrefSize(700, 780);
         mapPane.setStyle("-fx-background-color: #1e1e2e;");
 
         BorderPane root = new BorderPane(mapPane, controls, null, null, null);
-        stage.setTitle("Emergency Dispatch Map");
+        stage.setTitle("APEX Emergency Dispatch, Group 12");
         stage.setScene(new Scene(root));
         draw();
         stage.show();
@@ -80,29 +79,33 @@ public class MapApp extends Application {
             }
         }
 
-        // Route: arrows along the shortest path.
-        RouteResult route = new Dijkstra(graph).shortestPath(CENTER_ID, destination.getValue());
+        // Route: arrows along the shortest path from the dispatch center.
+        String target = destination.getValue();
+        RouteResult route = new Dijkstra(graph).shortestPath(CityMap.DISPATCH_CENTER, target);
         if (route.reachable()) {
-            status.setText("Distance: " + route.distance());
+            status.setText("Distance: " + route.distance() + " min");
             for (int i = 0; i < route.path().size() - 1; i++) {
                 drawArrow(places.get(route.path().get(i)), places.get(route.path().get(i + 1)));
             }
         } else {
-            status.setText("No route to " + destination.getValue());
+            status.setText("No route to " + target);
         }
 
         // Nodes on top, so they cover the line ends.
         for (Location loc : places.values()) {
-            drawNode(loc, loc.id().equals(destination.getValue()));
+            drawNode(loc, loc.id().equals(target));
         }
     }
 
     private void drawNode(Location loc, boolean isTarget) {
-        Circle dot = new Circle(x(loc), y(loc), NODE_RADIUS);
-        dot.setFill(isTarget ? Color.TOMATO : Color.CORNFLOWERBLUE);
-        dot.setEffect(new DropShadow(12, isTarget ? Color.TOMATO : Color.CORNFLOWERBLUE));
+        boolean isCenter = loc.id().equals(CityMap.DISPATCH_CENTER);
+        Color color = isCenter ? Color.LIMEGREEN : (isTarget ? Color.TOMATO : Color.CORNFLOWERBLUE);
 
-        Text label = new Text(x(loc) - 30, y(loc) - 26, loc.name());
+        Circle dot = new Circle(x(loc), y(loc), NODE_RADIUS);
+        dot.setFill(color);
+        dot.setEffect(new DropShadow(10, color));
+
+        Text label = new Text(x(loc) - 45, y(loc) - 22, loc.name());
         label.setFill(Color.WHITE);
 
         mapPane.getChildren().addAll(dot, label);
@@ -116,11 +119,11 @@ public class MapApp extends Application {
         line.setStrokeWidth(4);
         line.setEffect(new DropShadow(10, Color.ORANGE));
 
-        // Put the arrowhead at the midpoint, pointing along the road.
+        // Arrowhead at the midpoint, pointing along the road.
         double angle = Math.atan2(y2 - y1, x2 - x1);
         double cos = Math.cos(angle), sin = Math.sin(angle);
         double mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-        double bx = mx - cos * 10, by = my - sin * 10;   // base of the triangle
+        double bx = mx - cos * 10, by = my - sin * 10;
 
         Polygon head = new Polygon(
                 mx, my,
