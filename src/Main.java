@@ -7,6 +7,7 @@ import report.ReportGenerator;
 import routing.Dijkstra;
 import routing.Graph;
 import routing.RouteResult;
+import java.util.Set;
 
 import java.util.List;
 import java.util.Scanner;
@@ -14,6 +15,22 @@ import java.util.Scanner;
 public class Main {
 
     private static final String DISPATCH_CENTER = "CENTER";
+
+    private static int readInt(Scanner in, String prompt, int min, int max) {
+    while (true) {
+        System.out.print(prompt);
+        String text = in.nextLine().trim();
+        try {
+            int value = Integer.parseInt(text);
+            if (value >= min && value <= max) {
+                return value;
+            }
+            System.out.println("Enter a number from " + min + " to " + max + ".");
+        } catch (NumberFormatException e) {
+            System.out.println("That is not a number. Try again.");
+        }
+    }
+}
 
     public static void main(String[] args) {
         Graph graph = buildCity();
@@ -47,14 +64,14 @@ public class Main {
                 case "1" -> {
                     System.out.print("Incident id: ");
                     String id = in.nextLine().trim();
-                    System.out.print("Priority (1-5, 5 = most urgent): ");
-                    int priority = Integer.parseInt(in.nextLine().trim());
-                    System.out.print("Location id (HOSP, SCHOOL, MARKET): ");
-                    String loc = in.nextLine().trim();
-                    if (!graph.hasNode(loc)) {
-                        System.out.println("Unknown location.");
+                    int priority = readInt(in, "Priority (1-5, 5 = most urgent): ", 1, 5);
+                    System.out.print("Location id (HOSP, SCHOOL, MARKET, ISOLATED): ");
+                    String loc = in.nextLine().trim().toUpperCase();
+                    Set<String> validStops = Set.of("HOSP", "SCHOOL", "MARKET", "ISOLATED");
+                    if (!validStops.contains(loc)) {
+                        System.out.println("Unknown location. Use HOSP, SCHOOL, MARKET, or ISOLATED.");
                         break;
-                    }
+}
                     queue.add(new Incident(id, priority, sequence++, loc));
                     System.out.println("Queued. Pending: " + queue.size());
                 }
