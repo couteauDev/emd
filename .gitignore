@@ -5,3 +5,6 @@ out/
 *.iml
 Thumbs.db
 .DS_Store
+.classpath
+.project
+.settings/
