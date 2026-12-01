@@ -12,6 +12,9 @@ import model.CityMap;
 
 import java.util.List;
 import java.util.Scanner;
+import history.HistoryStore;
+import java.io.IOException;
+import java.nio.file.Path;
 
 public class Main {
 
@@ -40,6 +43,17 @@ public class Main {
         Dijkstra router = new Dijkstra(graph);
         IncidentQueue queue = new IncidentQueue();
         DispatchHistory history = new DispatchHistory();
+
+        HistoryStore store = new HistoryStore(Path.of("data", "history.csv"));
+        try {
+          for (DispatchHistory.Entry saved : store.loadAll()) {
+               history.record(saved);
+            }
+             System.out.println("Loaded " + history.all().size() + " past dispatches.");
+        } catch (IOException | RuntimeException ex) {
+              System.out.println("Could not load history: " + ex.getMessage());
+        }
+
         MapRenderer renderer = new MapRenderer();
         ReportGenerator reporter = new ReportGenerator();
         Scanner in = new Scanner(System.in);
@@ -78,8 +92,14 @@ public class Main {
                         System.out.println("No route to " + incident.locationId());
                         return;
                     }
-                    history.record(new DispatchHistory.Entry(
-                            incident, String.join(" -> ", r.path()), r.distance()));
+                    DispatchHistory.Entry entry = new DispatchHistory.Entry(
+                        incident, String.join(" -> ", r.path()), r.distance());
+                    history.record(entry);
+                    try {
+                        store.append(entry);
+                    } catch (IOException ex) {
+                        System.out.println("Warning: could not save to file: " + ex.getMessage());
+                    }
                     System.out.println("Dispatched " + incident.id()
                             + " via " + r.path() + " (distance " + r.distance() + ")");
                 }, () -> System.out.println("No pending incidents."));
