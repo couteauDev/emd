@@ -70,7 +70,55 @@ flowchart TD
 
 | Name | Role |
 |---|---|
-| Nikko Madueno | Team Leader |
-| Nash Dela Cruz | Developer |
-| Chrysler Aeon Mangampo | Quality Assurance |
-| Julian Matthew Legaspi | Quality Assurance |
+| Dela Cruz, Nash | Developer |
+| Legaspi, Julian Matthew | Quality Assurance |
+| Madueno, Nikko | Team Leader |
+| Mangampo, Chrysler Aeon | Quality Assurance |
+
+## 3. Pseudocode
+
+### Priority queue ordering (IncidentQueue)
+
+```
+compare(a, b):
+    if a.priority != b.priority:
+        return a comes first if a.priority > b.priority   // higher number = more urgent
+    return a comes first if a.sequence < b.sequence       // earlier arrival wins ties
+```
+
+### Dijkstra (Routing)
+
+```
+shortestPath(start, target):
+    if start or target not in graph: return NO ROUTE
+    dist[start] = 0
+    frontier.push((start, 0))
+    while frontier is not empty:
+        (node, d) = frontier.pop_min()
+        if d > dist[node]: continue          // stale entry, skip
+        if node == target: break
+        for each (next, weight) in graph.neighbors(node):
+            candidate = d + weight
+            if candidate < dist[next]:
+                dist[next] = candidate
+                previous[next] = node
+                frontier.push((next, candidate))
+    if target not in dist: return NO ROUTE
+    path = rebuild by following previous[] from target back to start
+    return (path, dist[target])
+```
+
+## 4. Complexity
+
+Let V = number of locations and E = number of roads. Let n = number of pending incidents.
+
+| Operation | Time | Space | Notes |
+|---|---|---|---|
+| Queue insert (`offer`) | O(log n) | O(1) extra | Binary heap sift-up |
+| Queue remove (`poll`) | O(log n) | O(1) extra | Binary heap sift-down |
+| Dijkstra | O((V + E) log V) | O(V + E) | Priority queue frontier |
+| Graph neighbor lookup | O(degree) | O(V + E) total | Adjacency list |
+| History lookup by ID | O(1) average | O(k) for k dispatches | `HashMap` |
+| History report | O(k) | O(k) | Iterates the ordered list |
+| CSV append | O(1) | O(1) | Appends one line |
+| CSV load at startup | O(k) | O(k) | Reads every line once |
