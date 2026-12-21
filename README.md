@@ -160,7 +160,7 @@ Change any "Pass" to "Fail" if you see a different result when you run it.
 
 Each structure was chosen for a specific reason, explained in section 2.
 
-### How to Run
+# How to Run
 
 Requirements: JDK 21 and the JavaFX 21 SDK.
 
@@ -189,3 +189,19 @@ java -cp out Main
 ```
 
 Dispatch history is saved to `data/history.csv` and loaded on startup.
+
+## Running in Eclipse
+
+1. Import the project: **File > Import > General > Existing Projects into Workspace**, select the project folder, and click **Finish**.
+2. Add the JavaFX jars: right-click the project, choose **Build Path > Configure Build Path**, open **Libraries**, click **Add External JARs...**, select every `.jar` in the JavaFX `lib` folder, then click **Apply and Close**.
+3. Create the run configuration: right-click `src/ui/DispatchApp.java`, choose **Run As > Run Configurations**, create a **Java Application** named `DispatchApp`, and set **Main class** to `ui.DispatchApp` and **Project** to the project name.
+4. Add the module path: on the **Arguments** tab, paste this into **VM arguments** (use your own JavaFX path):
+
+   ```
+   --module-path "C:\javafx-sdk-21\javafx-sdk-21.0.13.1\lib" --add-modules javafx.controls,javafx.graphics
+   ```
+
+5. Click **Apply**, then **Run**.
+6. To run the console menu, right-click `src/Main.java` and choose **Run As > Java Application**. No VM arguments are needed.
+
+If you see "JavaFX runtime components are missing," check that the VM arguments path matches the folder exactly. If you see "NoClassDefFoundError: javafx/application/Application," add the JavaFX jars on the **Dependencies** tab under **Modulepath Entries** as well.
