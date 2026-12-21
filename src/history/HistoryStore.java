@@ -20,18 +20,20 @@ public class HistoryStore {
     // Appends one dispatch as one CSV line.
     public void append(DispatchHistory.Entry entry) throws IOException {
         Files.createDirectories(file.getParent());
-        Incident i = entry.incident();
-        String line = String.join(",",
-                i.id(),
-                String.valueOf(i.priority()),
-                String.valueOf(i.sequence()),
-                i.locationId(),
-                entry.unitRoute(),
-                String.valueOf(entry.distance()));
-        Files.writeString(file, line + System.lineSeparator(),
+        Files.writeString(file, toLine(entry) + System.lineSeparator(),
                 StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE,
                 StandardOpenOption.APPEND);
+    }
+
+    // Rewrites the whole file. Used after an undo so the file matches memory.
+    public void rewrite(List<DispatchHistory.Entry> entries) throws IOException {
+        Files.createDirectories(file.getParent());
+        List<String> lines = entries.stream().map(HistoryStore::toLine).toList();
+        Files.write(file, lines, StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING,
+                StandardOpenOption.WRITE);
     }
 
     // Reads every saved line back into entries. Returns an empty list if no file exists yet.
@@ -50,5 +52,16 @@ public class HistoryStore {
             entries.add(new DispatchHistory.Entry(incident, p[4], Integer.parseInt(p[5])));
         }
         return entries;
+    }
+
+    private static String toLine(DispatchHistory.Entry entry) {
+        Incident i = entry.incident();
+        return String.join(",",
+                i.id(),
+                String.valueOf(i.priority()),
+                String.valueOf(i.sequence()),
+                i.locationId(),
+                entry.unitRoute(),
+                String.valueOf(entry.distance()));
     }
 }
