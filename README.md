@@ -53,7 +53,7 @@ flowchart TD
 | `routing` | `Graph` (adjacency list), `Dijkstra`, `RouteResult` |
 | `history` | `DispatchHistory` (in-memory lookup) and `HistoryStore` (CSV file) |
 | `report` | Text report and ASCII map |
-| `ui` | JavaFX map window |
+| `ui` | JavaFX windows: `DispatchApp` (full dispatch window) and `MapApp` (route viewer) |
 
 ### Data Structures and Why
 
@@ -139,6 +139,11 @@ Let V = number of locations and E = number of roads. Let n = number of pending i
 | Sorted report | Choose 5 after dispatching | Higher priority listed first | Pass |
 | Undo | Choose 6, then 4 | Last dispatch removed | Pass |
 | BFS no route | Destination ISO | "No route to ISO." | Pass |
+| Duplicate ID | Submit `t1` twice | Second one rejected | Pass |
+| Priority order | Dispatch with `t1` (5) and `t2` (2) | `t1` dispatched first | Pass |
+| No route | Dispatch to `ISO` | "No route ... (DFS check)" | Pass |
+| Undo | Undo last dispatch | Entry removed, file rewritten | Pass |
+| Persistence | Restart the window | "Loaded N past dispatches." | Pass |
 Change any "Pass" to "Fail" if you see a different result when you run it.
 
 ## 6. DSA Topics Used
@@ -154,3 +159,33 @@ Change any "Pass" to "Fail" if you see a different result when you run it.
 9. Sorting with comparators: report ordered by priority, then distance
 
 Each structure was chosen for a specific reason, explained in section 2.
+
+### How to Run
+
+Requirements: JDK 21 and the JavaFX 21 SDK.
+
+Set the JavaFX path once per PowerShell window:
+
+```powershell
+$env:JAVAFX_LIB = "C:\javafx-sdk-21\javafx-sdk-21.0.13.1\lib"
+```
+
+Compile:
+
+```powershell
+javac --module-path $env:JAVAFX_LIB --add-modules javafx.controls -d out (Get-ChildItem -Recurse -Filter *.java src | ForEach-Object FullName)
+```
+
+Run the dispatch window:
+
+```powershell
+java --module-path $env:JAVAFX_LIB --add-modules javafx.controls,javafx.graphics -cp out ui.DispatchApp
+```
+
+Run the console menu (no JavaFX needed):
+
+```powershell
+java -cp out Main
+```
+
+Dispatch history is saved to `data/history.csv` and loaded on startup.
