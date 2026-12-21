@@ -135,14 +135,22 @@ Let V = number of locations and E = number of roads. Let n = number of pending i
 | Empty queue | Dispatch with no incidents | "No pending incidents." | Pass |
 | History persistence | Restart after dispatch | "Loaded N past dispatches." | Pass |
 | Dijkstra unit test | Graph A-B-C | Shortest distance and path | Pass |
-
+| Duplicate dispatch | Dispatch `i1` again | "already dispatched. Skipped." | Pass |
+| Sorted report | Choose 5 after dispatching | Higher priority listed first | Pass |
+| Undo | Choose 6, then 4 | Last dispatch removed | Pass |
+| BFS no route | Destination ISO | "No route to ISO." | Pass |
 Change any "Pass" to "Fail" if you see a different result when you run it.
 
 ## 6. DSA Topics Used
 
-1. Priority queue (binary heap)
-2. Graph (adjacency list)
-3. Dijkstra's shortest path
-4. Hash table (HashMap)
-5. Array and ArrayList (history and map grid)
-6. Sorting by comparator (priority queue ordering)
+1. Priority queue (binary heap): incident ordering by urgency, then arrival
+2. Queue (FIFO): BFS frontier for fewest-stops routing
+3. Graph (adjacency list): city map with weighted, two-way roads
+4. Dijkstra's shortest path: fastest route by travel time
+5. BFS (breadth-first search): fewest stops, ignoring distance
+6. Recursive DFS (depth-first search): reachability check before routing
+7. Hash table (HashMap): incident lookup by ID and duplicate detection
+8. Stack (ArrayDeque): undo of the last dispatch
+9. Sorting with comparators: report ordered by priority, then distance
+
+Each structure was chosen for a specific reason, explained in section 2.
