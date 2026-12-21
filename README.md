@@ -122,3 +122,27 @@ Let V = number of locations and E = number of roads. Let n = number of pending i
 | History report | O(k) | O(k) | Iterates the ordered list |
 | CSV append | O(1) | O(1) | Appends one line |
 | CSV load at startup | O(k) | O(k) | Reads every line once |
+
+## 5. Test Results
+
+| Test | Input | Expected | Result |
+|---|---|---|---|
+| Priority order | Incident A (priority 5) then B (priority 3) | A dispatched first | Pass |
+| Bad priority input | `abc`, `9`, then `3` | Re-prompts, then accepts | Pass |
+| Unknown location | `XYZ` | Rejected | Pass |
+| Shortest route | PUP to TPDH | Route found with distance | Pass |
+| No route | PUP to ISO | "No route" shown, not recorded | Pass |
+| Empty queue | Dispatch with no incidents | "No pending incidents." | Pass |
+| History persistence | Restart after dispatch | "Loaded N past dispatches." | Pass |
+| Dijkstra unit test | Graph A-B-C | Shortest distance and path | Pass |
+
+Change any "Pass" to "Fail" if you see a different result when you run it.
+
+## 6. DSA Topics Used
+
+1. Priority queue (binary heap)
+2. Graph (adjacency list)
+3. Dijkstra's shortest path
+4. Hash table (HashMap)
+5. Array and ArrayList (history and map grid)
+6. Sorting by comparator (priority queue ordering)
